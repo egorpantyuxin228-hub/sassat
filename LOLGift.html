@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFT Кейсы Telegram</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff2d75;
+            --dark: #1a1c2c;
+            --light: #f5f5f7;
+            --success: #00c9a7;
+            --warning: #ffc107;
+            --error: #ff4d4d;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 90px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent), var(--warning));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .balance {
+            font-size: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        
+        .balance span {
+            font-weight: bold;
+            color: var(--warning);
+            font-size: 1.4rem;
+        }
+        
+        .cases-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .case-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .case-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .case-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 2px solid var(--warning);
+        }
+        
+        .case-price {
+            color: var(--warning);
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .open-button {
+            background: linear-gradient(to right, var(--accent), #ff5d8f);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 8px 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .open-button:disabled {
+            background: linear-gradient(to right, #cccccc, #999999);
+            cursor: not-allowed;
+        }
+        
+        .tabs {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 12px 5px;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            z-index: 1000;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .tab i {
+            font-size: 1.2rem;
+        }
+        
+        .tab.active {
+            color: var(--warning);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section-title {
+            margin: 20px 0 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--warning);
+        }
+        
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .inventory-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .inventory-item img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .top-player {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .top-player .position {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-right: 15px;
+            color: var(--warning);
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .top-player .info {
+            flex-grow: 1;
+        }
+        
+        .top-player .stars {
+            color: var(--warning);
+            font-weight: bold;
+        }
+        
+        .deposit-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .deposit-option {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .deposit-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .deposit-option h3 {
+            margin-bottom: 10px;
+            color: var(--warning);
+        }
+        
+        .admin-panel {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .admin-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .admin-form input, .admin-form textarea, .admin-form select {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .admin-form button {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(to right, var(--success), #00d6b2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark), #2d2d4d);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 90%;
+            animation: scaleIn 0.5s;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .prize-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin: 20px auto;
+            border: 3px solid var(--warning);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+        
+        .case-opening {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            position: relative;
+            perspective: 1000px;
+        }
+        
+        .case-3d {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 2s;
+        }
+        
+        .case-opening.open .case-3d {
+            transform: rotateY(1080deg);
+        }
+        
+        .btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 15px 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            display: none;
+            animation: slideIn 0.5s;
+            max-width: 80%;
+        }
+        
+        .notification.success {
+            background: var(--success);
+        }
+        
+        .notification.error {
+            background: var(--error);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .admin-login {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 50px;
+            backdrop-filter: blur(5px);
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .admin-login h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--warning);
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .login-form input {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .login-form button {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .admin-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .admin-controls button {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .admin-controls button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .stat-card h3 {
+            color: var(--warning);
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        /* Анимация прокрутки подарков */
+        .prize-scroll-container {
+            width: 100%;
+            height: 120px;
+            overflow: hidden;
+            position: relative;
+            margin: 20px 0;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .prize-scroll {
+            display: flex;
+            position: absolute;
+            animation: scroll 30s linear infinite;
+        }
+        
+        .prize-item {
+            flex: 0 0 auto;
+            width: 100px;
+            height: 100px;
+            margin: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+            border: 2px solid var(--warning);
+        }
+        
+        .prize-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .prize-item span {
+            margin-top: 5px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .prize-scroll:hover {
+            animation-play-state: paused;
+        }
+        
+        /* Стили для инструкции */
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            backdrop-filter: blur(5px);
+        }
+        
+        .instructions h3 {
+            color: var(--warning);
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .instructions code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        @media (max-width: 480px) {
+            .cases-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .inventory-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .deposit-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="balance">
+                    <div>Ваш баланс</div>
+                    <span id="balance">0</span> звёзд
+                </div>
+            </div>
+            <h1>NFT Кейсы Telegram</h1>
+            <p>Открывайте уникальные NFT-подарки за звёзды</p>
+        </header>
+        
+        <!-- Анимированная прокрутка подарков -->
+        <div class="prize-scroll-container">
+            <div class="prize-scroll">
+                <!-- Подарки будут добавляться динамически -->
+            </div>
+        </div>
+        
+        <div id="cases" class="tab-content active">
+            <div class="cases-container" id="casesContainer">
+                <!-- Кейсы будут добавляться динамически -->
+            </div>
+        </div>
+        
+        <div id="inventory" class="tab-content">
+            <h2 class="section-title">Ваши NFT-подарки</h2>
+            <div class="inventory-grid" id="inventoryList">
+                <!-- Инвентарь будет добавляться динамически -->
+            </div>
+        </div>
+        
+        <div id="top" class="tab-content">
+            <h2 class="section-title">Топ игроков</h2>
+            <div id="topList">
+                <!-- Топ игроков будет добавляться динамически -->
+            </div>
+        </div>
+        
+        <div id="deposit" class="tab-content">
+            <h2 class="section-title">Пополнение баланса</h2>
+            <p>Выберите сумму для пополнения звездами:</p>
+            
+            <div class="deposit-options">
+                <div class="deposit-option" onclick="deposit(50)">
+                    <h3>50 звёзд</h3>
+                    <p>₽99</p>
+                </div>
+                <div class="deposit-option" onclick="deposit(100)">
+                    <h3>100 звёзд</h3>
+                    <p>₽199</p>
+                </div>
+                <div class="deposit-option" onclick="deposit(200)">
+                    <h3>200 звёзд</h3>
+                    <p>₽299</p>
+                </div>
+                <div class="deposit-option" onclick="deposit(500)">
+                    <h3>500 звёзд</h3>
+                    <p>₽499</p>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="withdrawStars()">Вывести звёзды</button>
+            </div>
+        </div>
+        
+        <div id="admin" class="tab-content">
+            <div id="adminLogin" class="admin-login">
+                <h2><i class="fas fa-lock"></i> Вход в админ-панель</h2>
+                <div class="login-form">
+                    <input type="text" placeholder="Логин" id="adminLoginInput">
+                    <input type="password" placeholder="Пароль" id="adminPasswordInput">
+                    <button onclick="adminLogin()">Войти</button>
+                </div>
+            </div>
+            
+            <div id="adminPanel" class="hidden">
+                <h2 class="section-title">Панель администратора</h2>
+                
+                <div class="admin-controls">
+                    <button onclick="showAdminSection('stats')"><i class="fas fa-chart-bar"></i> Статистика</button>
+                    <button onclick="showAdminSection('cases')"><i class="fas fa-gift"></i> Управление кейсами</button>
+                    <button onclick="showAdminSection('items')"><i class="fas fa-cube"></i> Управление предметами</button>
+                    <button onclick="showAdminSection('integration')"><i class="fas fa-link"></i> Интеграция с Telegram</button>
+                </div>
+                
+                <div id="adminStats" class="admin-section">
+                    <h3>Статистика приложения</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Всего пользователей</h3>
+                            <div class="value" id="statUsers">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Открыто кейсов</h3>
+                            <div class="value" id="statCasesOpened">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Звёзд потрачено</h3>
+                            <div class="value" id="statStarsSpent">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Доход</h3>
+                            <div class="value" id="statRevenue">0 ₽</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="adminCases" class="admin-section hidden">
+                    <div class="admin-panel">
+                        <h3>Добавить новый кейс</h3>
+                        <div class="admin-form">
+                            <input type="text" placeholder="Название кейса" id="caseName">
+                            <input type="number" placeholder="Цена в звездах" id="casePrice">
+                            <input type="text" placeholder="URL изображения" id="caseImage">
+                            <button onclick="addNewCase()">Добавить кейс</button>
+                        </div>
+                    </div>
+                    
+                    <div class="admin-panel">
+                        <h3>Существующие кейсы</h3>
+                        <div id="adminCasesList">
+                            <!-- Список кейсов для администрирования -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="adminItems" class="admin-section hidden">
+                    <div class="admin-panel">
+                        <h3>Добавить предмет в кейс</h3>
+                        <div class="admin-form">
+                            <select id="caseSelect">
+                                <option value="">Выберите кейс</option>
+                            </select>
+                            <input type="text" placeholder="Название предмета" id="itemName">
+                            <input type="text" placeholder="URL изображения" id="itemImage">
+                            <input type="number" placeholder="Редкость (1-10)" id="itemRarity" min="1" max="10">
+                            <button onclick="addItemToCase()">Добавить предмет</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="adminIntegration" class="admin-section hidden">
+                    <div class="instructions">
+                        <h3><i class="fas fa-link"></i> Интеграция с Telegram BotFather</h3>
+                        <p>Чтобы подключить это приложение к Telegram, выполните следующие шаги:</p>
+                        <ol>
+                            <li>Создайте бота через <a href="https://t.me/BotFather" target="_blank">@BotFather</a> в Telegram</li>
+                            <li>Получите API-токен для вашего бота</li>
+                            <li>Введите токен ниже и нажмите "Сохранить"</li>
+                            <li>Настройте Web App в меню BotFather, используя URL вашего приложения</li>
+                        </ol>
+                        
+                        <div class="admin-form">
+                            <input type="text" placeholder="Токен бота Telegram" id="botToken">
+                            <input type="text" placeholder="URL вашего приложения" id="appUrl" value="https://yourdomain.com/nft-cases">
+                            <button onclick="saveBotConfig()">Сохранить настройки</button>
+                        </div>
+                        
+                        <p>После сохранения настроек скопируйте команду ниже и отправьте ее @BotFather:</p>
+                        <code id="botCommand">/setmenubutton - команда будет сгенерирована после сохранения настроек</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('cases')">
+                <i class="fas fa-gift"></i>
+                <span>Кейсы</span>
+            </div>
+            <div class="tab" onclick="switchTab('inventory')">
+                <i class="fas fa-box-open"></i>
+                <span>Инвентарь</span>
+            </div>
+            <div class="tab" onclick="switchTab('top')">
+                <i class="fas fa-trophy"></i>
+                <span>Топ</span>
+            </div>
+            <div class="tab" onclick="switchTab('deposit')">
+                <i class="fas fa-coins"></i>
+                <span>Пополнение</span>
+            </div>
+            <div class="tab" onclick="switchTab('admin')">
+                <i class="fas fa-cog"></i>
+                <span>Админ</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="openingModal">
+        <div class="case-opening" id="caseAnimation">
+            <div class="case-3d">
+                <img src="https://via.placeholder.com/200/1a1c2c/ffffff?text=NFT+Case" style="width: 100%; height: 100%; border-radius: 15px;">
+            </div>
+        </div>
+        <div class="modal-content">
+            <h2 id="prizeName">Поздравляем!</h2>
+            <img id="prizeImage" class="prize-image" src="" alt="Приз">
+            <p>Вы выиграли: <span id="prizeDescription"></span></p>
+            <button class="btn" onclick="closeModal()">Забрать</button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> <span id="notificationText">Операция выполнена успешно!</span>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+        
+        // Данные приложения
+        let userBalance = 0;
+        let userInventory = [];
+        let cases = [];
+        let topPlayers = [];
+        let isAdmin = false;
+        let adminToken = null;
+        
+        // Симуляция бэкенда (в реальном приложении это будет на сервере)
+        const backend = {
+            // База данных (в реальном приложении это будет на сервере)
+            users: {},
+            cases: [],
+            transactions: [],
+            admin: {
+                login: "admin",
+                password: "admin123"
+            },
+            botConfig: {
+                token: "",
+                url: ""
+            },
+            
+            // Инициализация данных
+            init: function() {
+                // Загрузка данных из localStorage
+                const savedData = localStorage.getItem('nftCasesBackend');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    this.users = data.users || {};
+                    this.cases = data.cases || [];
+                    this.transactions = data.transactions || [];
+                    this.botConfig = data.botConfig || { token: "", url: "" };
+                } else {
+                    // Первоначальная настройка
+                    this.cases = [
+                        {
+                            id: 1,
+                            name: "Базовый NFT кейс",
+                            price: 10,
+                            image: "https://via.placeholder.com/300/6a11cb/ffffff?text=Basic+NFT",
+                            items: [
+                                { name: "Обычный NFT", image: "https://via.placeholder.com/200/666666/ffffff?text=Common", rarity: 5 },
+                                { name: "Редкий NFT", image: "https://via.placeholder.com/200/2575fc/ffffff?text=Rare", rarity: 3 },
+                                { name: "Эпический NFT", image: "https://via.placeholder.com/200/9d50bb/ffffff?text=Epic", rarity: 2 }
+                            ]
+                        },
+                        {
+                            id: 2,
+                            name: "Премиум NFT кейс",
+                            price: 25,
+                            image: "https://via.placeholder.com/300/ff2d75/ffffff?text=Premium+NFT",
+                            items: [
+                                { name: "Редкий NFT", image: "https://via.placeholder.com/200/2575fc/ffffff?text=Rare", rarity: 5 },
+                                { name: "Эпический NFT", image: "https://via.placeholder.com/200/9d50bb/ffffff?text=Epic", rarity: 3 },
+                                { name: "Легендарный NFT", image: "https://via.placeholder.com/200/ff2d75/ffffff?text=Legendary", rarity: 1 }
+                            ]
+                        }
+                    ];
+                    
+                    this.saveData();
+                }
+                
+                // Инициализация анимированной ленты подарков
+                this.initPrizeScroll();
+            },
+            
+            // Сохранение данных в localStorage
+            saveData: function() {
+                const data = {
+                    users: this.users,
+                    cases: this.cases,
+                    transactions: this.transactions,
+                    botConfig: this.botConfig
+                };
+                localStorage.setItem('nftCasesBackend', JSON.stringify(data));
+            },
+            
+            // Инициализация анимированной ленты подарков
+            initPrizeScroll: function() {
+                const scrollContainer = document.querySelector('.prize-scroll');
+                if (!scrollContainer) return;
+                
+                // Собираем все предметы из всех кейсов
+                const allItems = [];
+                this.cases.forEach(caseItem => {
+                    caseItem.items.forEach(item => {
+                        allItems.push(item);
+                    });
+                });
+                
+                // Добавляем предметы в ленту (дублируем для бесшовной анимации)
+                let scrollHTML = '';
+                for (let i = 0; i < 20; i++) {
+                    const item = allItems[i % allItems.length];
+                    scrollHTML += `
+                        <div class="prize-item">
+                            <img src="${item.image}" alt="${item.name}">
+                            <span>${item.name}</span>
+                        </div>
+                    `;
+                }
+                
+                scrollContainer.innerHTML = scrollHTML + scrollHTML; // Дублируем для бесшовной анимации
+            },
+            
+            // Получение пользователя
+            getUser: function(userId) {
+                if (!this.users[userId]) {
+                    this.users[userId] = {
+                        id: userId,
+                        balance: 100, // Начальный баланс
+                        inventory: [],
+                        totalSpent: 0
+                    };
+                    this.saveData();
+                }
+                return this.users[userId];
+            },
+            
+            // Обновление баланса пользователя
+            updateBalance: function(userId, amount) {
+                const user = this.getUser(userId);
+                user.balance += amount;
+                this.saveData();
+                return user.balance;
+            },
+            
+            // Открытие кейса
+            openCase: function(userId, caseId) {
+                const user = this.getUser(userId);
+                const caseItem = this.cases.find(c => c.id === caseId);
+                
+                if (!caseItem) {
+                    return { success: false, error: "Кейс не найден" };
+                }
+                
+                if (user.balance < caseItem.price) {
+                    return { success: false, error: "Недостаточно звёзд" };
+                }
+                
+                // Вычитаем стоимость кейса
+                user.balance -= caseItem.price;
+                user.totalSpent += caseItem.price;
+                
+                // Выбираем случайный предмет на основе редкости
+                const items = caseItem.items;
+                const totalRarity = items.reduce((sum, item) => sum + item.rarity, 0);
+                let randomValue = Math.random() * totalRarity;
+                
+                let selectedItem = null;
+                for (const item of items) {
+                    randomValue -= item.rarity;
+                    if (randomValue <= 0) {
+                        selectedItem = item;
+                        break;
+                    }
+                }
+                
+                if (!selectedItem) selectedItem = items[0];
+                
+                // Добавляем предмет в инвентарь
+                user.inventory.unshift({
+                    name: selectedItem.name,
+                    image: selectedItem.image,
+                    date: new Date().toLocaleDateString()
+                });
+                
+                // Сохраняем транзакцию
+                this.transactions.push({
+                    userId: userId,
+                    type: 'open_case',
+                    caseId: caseId,
+                    caseName: caseItem.name,
+                    item: selectedItem.name,
+                    price: caseItem.price,
+                    date: new Date().toISOString()
+                });
+                
+                this.saveData();
+                
+                return { 
+                    success: true, 
+                    item: selectedItem,
+                    balance: user.balance
+                };
+            },
+            
+            // Получение топа игроков
+            getTopPlayers: function() {
+                const usersArray = Object.values(this.users);
+                return usersArray
+                    .filter(user => user.totalSpent > 0)
+                    .sort((a, b) => b.totalSpent - a.totalSpent)
+                    .slice(0, 10);
+            },
+            
+            // Аутентификация администратора
+            adminAuth: function(login, password) {
+                return login === this.admin.login && password === this.admin.password;
+            },
+            
+            // Получение статистики
+            getStats: function() {
+                const usersArray = Object.values(this.users);
+                const totalUsers = usersArray.length;
+                const totalCasesOpened = this.transactions.filter(t => t.type === 'open_case').length;
+                const totalStarsSpent = usersArray.reduce((sum, user) => sum + user.totalSpent, 0);
+                const revenue = totalStarsSpent * 0.7; // Предположим, что 70% от звёзд это доход
+                
+                return {
+                    totalUsers,
+                    totalCasesOpened,
+                    totalStarsSpent,
+                    revenue: Math.round(revenue)
+                };
+            },
+            
+            // Добавление нового кейса
+            addCase: function(name, price, image) {
+                const newCase = {
+                    id: Math.max(0, ...this.cases.map(c => c.id)) + 1,
+                    name,
+                    price: parseInt(price),
+                    image,
+                    items: []
+                };
+                
+                this.cases.push(newCase);
+                this.saveData();
+                this.initPrizeScroll(); // Обновляем ленту подарков
+                
+                return newCase;
+            },
+            
+            // Добавление предмета в кейс
+            addItemToCase: function(caseId, name, image, rarity) {
+                const caseItem = this.cases.find(c => c.id === caseId);
+                if (!caseItem) {
+                    return false;
+                }
+                
+                caseItem.items.push({
+                    name,
+                    image,
+                    rarity: parseInt(rarity)
+                });
+                
+                this.saveData();
+                this.initPrizeScroll(); // Обновляем ленту подарков
+                return true;
+            },
+            
+            // Сохранение конфигурации бота
+            saveBotConfig: function(token, url) {
+                this.botConfig.token = token;
+                this.botConfig.url = url;
+                this.saveData();
+                
+                return true;
+            },
+            
+            // Генерация команды для BotFather
+            generateBotCommand: function() {
+                if (!this.botConfig.url) return "";
+                return `/setmenubutton - установите эту команду в @BotFather с URL: ${this.botConfig.url}`;
+            }
+        };
+        
+        // Инициализация приложения
+        function initApp() {
+            // Инициализируем бэкенд
+            backend.init();
+            
+            // Получаем данные пользователя
+            const userId = tg.initDataUnsafe.user?.id || Math.floor(Math.random() * 1000000);
+            const userData = backend.getUser(userId);
+            
+            userBalance = userData.balance;
+            userInventory = userData.inventory || [];
+            
+            // Загружаем данные
+            cases = backend.cases;
+            topPlayers = backend.getTopPlayers();
+            
+            // Обновляем интерфейс
+            updateBalance();
+            renderCases();
+            renderInventory();
+            renderTopPlayers();
+            
+            // Заполняем настройки бота, если они есть
+            if (backend.botConfig.token) {
+                document.getElementById('botToken').value = backend.botConfig.token;
+            }
+            if (backend.botConfig.url) {
+                document.getElementById('appUrl').value = backend.botConfig.url;
+                updateBotCommand();
+            }
+            
+            // Показываем уведомление о загрузке
+            showNotification('Приложение успешно загружено!');
+        }
+        
+        // Отображение кейсов
+        function renderCases() {
+            const container = document.getElementById('casesContainer');
+            container.innerHTML = '';
+            
+            cases.forEach(caseItem => {
+                const caseElement = document.createElement('div');
+                caseElement.className = 'case-item';
+                caseElement.innerHTML = `
+                    <img src="${caseItem.image}" alt="${caseItem.name}" class="case-image">
+                    <h3>${caseItem.name}</h3>
+                    <div class="case-price">${caseItem.price} звёзд</div>
+                    <button class="open-button" onclick="openCase(${caseItem.id})" ${userBalance < caseItem.price ? 'disabled' : ''}>
+                        Открыть
+                    </button>
+                `;
+                container.appendChild(caseElement);
+            });
+        }
+        
+        // Отображение инвентаря
+        function renderInventory() {
+            const container = document.getElementById('inventoryList');
+            container.innerHTML = '';
+            
+            if (userInventory.length === 0) {
+                container.innerHTML = '<p style="grid-column: 1 / -1; text-align: center;">У вас пока нет предметов</p>';
+                return;
+            }
+            
+            userInventory.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'inventory-item';
+                itemElement.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}">
+                    <div>${item.name}</div>
+                    <small>${item.date}</small>
+                `;
+                container.appendChild(itemElement);
+            });
+        }
+        
+        // Отображение топа игроков
+        function renderTopPlayers() {
+            const container = document.getElementById('topList');
+            container.innerHTML = '';
+            
+            if (topPlayers.length === 0) {
+                container.innerHTML = '<p style="text-align: center;">Пока нет данных о игроках</p>';
+                return;
+            }
+            
+            topPlayers.forEach((player, index) => {
+                const playerElement = document.createElement('div');
+                playerElement.className = 'top-player';
+                playerElement.innerHTML = `
+                    <div class="position">${index + 1}</div>
+                    <div class="info">
+                        <div>${player.username || `Пользователь #${player.id}`}</div>
+                        <div class="stars">${player.totalSpent} звёзд</div>
+                    </div>
+                `;
+                container.appendChild(playerElement);
+            });
+        }
+        
+        // Переключение между вкладками
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+        }
+        
+        // Обновление отображения баланса
+        function updateBalance() {
+            document.getElementById('balance').textContent = userBalance;
+            renderCases(); // Перерисовываем кейсы, чтобы обновить статус кнопок
+        }
+        
+        // Открытие кейса
+        function openCase(caseId) {
+            const userId = tg.initDataUnsafe.user?.id || Math.floor(Math.random() * 1000000);
+            const result = backend.openCase(userId, caseId);
+            
+            if (!result.success) {
+                showNotification(result.error, 'error');
+                return;
+            }
+            
+            // Обновляем данные пользователя
+            userBalance = result.balance;
+            userInventory = backend.getUser(userId).inventory;
+            
+            // Обновляем интерфейс
+            updateBalance();
+            renderInventory();
+            
+            // Показываем анимацию открытия
+            showPrize(result.item);
+        }
+        
+        // Показ выигранного приза
+        function showPrize(item) {
+            const modal = document.getElementById('openingModal');
+            const caseAnimation = document.getElementById('caseAnimation');
+            const prizeName = document.getElementById('prizeName');
+            const prizeImage = document.getElementById('prizeImage');
+            const prizeDescription = document.getElementById('prizeDescription');
+            
+            prizeName.textContent = 'Поздравляем!';
+            prizeImage.src = item.image;
+            prizeDescription.textContent = item.name;
+            
+            modal.style.display = 'flex';
+            caseAnimation.classList.add('open');
+        }
+        
+        // Закрытие модального окна
+        function closeModal() {
+            const modal = document.getElementById('openingModal');
+            const caseAnimation = document.getElementById('caseAnimation');
+            
+            modal.style.display = 'none';
+            caseAnimation.classList.remove('open');
+        }
+        
+        // Пополнение баланса
+        function deposit(amount) {
+            const userId = tg.initDataUnsafe.user?.id || Math.floor(Math.random() * 1000000);
+            userBalance = backend.updateBalance(userId, amount);
+            
+            updateBalance();
+            showNotification(`Баланс пополнен на ${amount} звёзд!`);
+        }
+        
+        // Вывод звёзд
+        function withdrawStars() {
+            showNotification('Функция вывода звёзд временно недоступна', 'error');
+        }
+        
+        // Показать уведомление
+        function showNotification(text, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notification.className = `notification ${type}`;
+            notificationText.textContent = text;
+            notification.style.display = 'flex';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Вход в админ-панель
+        function adminLogin() {
+            const login = document.getElementById('adminLoginInput').value;
+            const password = document.getElementById('adminPasswordInput').value;
+            
+            if (backend.adminAuth(login, password)) {
+                isAdmin = true;
+                adminToken = Math.random().toString(36).substring(2);
+                
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                
+                // Загружаем статистику
+                loadAdminStats();
+                
+                showNotification('Успешный вход в админ-панель!');
+            } else {
+                showNotification('Неверный логин или пароль', 'error');
+            }
+        }
+        
+        // Показать раздел админ-панели
+        function showAdminSection(section) {
+            document.querySelectorAll('.admin-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            document.getElementById(`admin${section.charAt(0).toUpperCase() + section.slice(1)}`).classList.remove('hidden');
+        }
+        
+        // Загрузка статистики для админ-панели
+        function loadAdminStats() {
+            const stats = backend.getStats();
+            
+            document.getElementById('statUsers').textContent = stats.totalUsers;
+            document.getElementById('statCasesOpened').textContent = stats.totalCasesOpened;
+            document.getElementById('statStarsSpent').textContent = stats.totalStarsSpent;
+            document.getElementById('statRevenue').textContent = `${stats.revenue} ₽`;
+        }
+        
+        // Добавление нового кейса (админ)
+        function addNewCase() {
+            const name = document.getElementById('caseName').value;
+            const price = parseInt(document.getElementById('casePrice').value);
+            const image = document.getElementById('caseImage').value;
+            
+            if (!name || !price || !image) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+            
+            const newCase = backend.addCase(name, price, image);
+            cases.push(newCase);
+            
+            renderCases();
+            
+            document.getElementById('caseName').value = '';
+            document.getElementById('casePrice').value = '';
+            document.getElementById('caseImage').value = '';
+            
+            showNotification('Кейс успешно добавлен!');
+        }
+        
+        // Добавление предмета в кейс (админ)
+        function addItemToCase() {
+            const caseId = parseInt(document.getElementById('caseSelect').value);
+            const name = document.getElementById('itemName').value;
+            const image = document.getElementById('itemImage').value;
+            const rarity = parseInt(document.getElementById('itemRarity').value);
+            
+            if (!caseId || !name || !image || !rarity) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+            
+            const success = backend.addItemToCase(caseId, name, image, rarity);
+            
+            if (success) {
+                showNotification('Предмет успешно добавлен в кейс!');
+                
+                document.getElementById('itemName').value = '';
+                document.getElementById('itemImage').value = '';
+                document.getElementById('itemRarity').value = '';
+            } else {
+                showNotification('Ошибка при добавлении предмета', 'error');
+            }
+        }
+        
+        // Сохранение конфигурации бота
+        function saveBotConfig() {
+            const token = document.getElementById('botToken').value;
+            const url = document.getElementById('appUrl').value;
+            
+            if (!token || !url) {
+                showNotification('Заполните все поля!', 'error');
+                return;
+            }
+            
+            backend.saveBotConfig(token, url);
+            updateBotCommand();
+            
+            showNotification('Настройки бота сохранены!');
+        }
+        
+        // Обновление команды для BotFather
+        function updateBotCommand() {
+            document.getElementById('botCommand').textContent = backend.generateBotCommand();
+        }
+        
+        // Инициализация приложения после загрузки DOM
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
